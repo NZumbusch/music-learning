@@ -1,0 +1,24 @@
+services:
+  api:
+    build: ./yt/
+    container_name: yt
+    ports:
+      - "8000:80"
+    volumes:
+      - ./yt/app:/code/app
+    # Overrides the Dockerfile CMD to enable reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 80 --reload
+    depends_on:
+      - llm  # Ensure LLM starts before API (optional but good practice)
+  llm:
+    build: ./extractor
+    container_name: extractor
+    volumes:
+      - ollama_storage:/root/.ollama
+    ports:
+      - "11434:11434"
+
+
+
+volumes:
+  ollama_storage:
